@@ -281,3 +281,8 @@ dialog .grabber { width: 40px; height: 5px; border-radius: 99px; background: var
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* install help */
+.steps { margin: 4px 0 8px; padding-left: 22px; line-height: 1.6; text-align: left; }
+.steps li { margin-bottom: 8px; }
+

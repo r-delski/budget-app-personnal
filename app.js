@@ -381,6 +381,8 @@ function greet() {
 const dlg = document.getElementById('dlg');
 function openForm(title, fields, values, onSave) {
   document.getElementById('dlgTitle').textContent = title;
+  document.getElementById('dlgOk').textContent = 'Save';
+  document.getElementById('dlgCancel').style.display = '';
   document.getElementById('dlgFields').innerHTML = fields.map(f => {
     const v = values[f.name] ?? '';
     if (f.type === 'select') return `<label class="field">${esc(f.label)}<select name="${f.name}">${f.options.map(o =>
@@ -535,13 +537,35 @@ function importData(file) {
 /* ---------- install (PWA) ---------- */
 let deferredPrompt = null;
 const installBtn = document.getElementById('installBtn');
+const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+// Always offer Install (unless already running as the app); if the browser
+// gives no install prompt, show step-by-step instructions instead.
+installBtn.hidden = isInstalled();
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; installBtn.hidden = false; });
+window.addEventListener('appinstalled', () => { installBtn.hidden = true; toast('Installed! Check your home screen.'); });
 installBtn.addEventListener('click', async () => {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt = null; installBtn.hidden = true;
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    return;
+  }
+  showInstallHelp();
 });
+function showInstallHelp() {
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua);
+  const inApp = /FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\//.test(ua);
+  const samsung = /SamsungBrowser/.test(ua);
+  let steps;
+  if (inApp) steps = ['Tap <b>⋮</b> or <b>…</b> at the top right.', 'Choose <b>Open in Chrome</b> (or <b>Open in browser</b>).', 'Tap <b>Install</b> again there.'];
+  else if (ios) steps = ['Open this page in <b>Safari</b> (not Chrome).', 'Tap <b>Share</b> (square with an arrow up).', 'Scroll down and tap <b>Add to Home Screen</b> → <b>Add</b>.'];
+  else if (samsung) steps = ['Tap <b>☰</b> at the bottom.', 'Tap <b>Add page to</b> → <b>Home screen</b>.'];
+  else steps = ['Tap <b>⋮</b> at the top right of Chrome.', 'Tap <b>Add to Home screen</b> (or <b>Install app</b>). Scroll the menu if you don\'t see it.', 'Tap <b>Install</b> / <b>Add</b>.', 'Look for <b>Budget Ko</b> on your home screen or app drawer.'];
+  openForm('Install Budget Ko', [], { _hint: '<ol class="steps">' + steps.map(s => `<li>${s}</li>`).join('') + '</ol>' }, () => {});
+  document.getElementById('dlgOk').textContent = 'Got it';
+  document.getElementById('dlgCancel').style.display = 'none';
+}
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }

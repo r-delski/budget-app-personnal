@@ -537,12 +537,18 @@ function importData(file) {
 /* ---------- install (PWA) ---------- */
 let deferredPrompt = null;
 const installBtn = document.getElementById('installBtn');
-const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-// Always offer Install (unless already running as the app); if the browser
-// gives no install prompt, show step-by-step instructions instead.
-installBtn.hidden = isInstalled();
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; installBtn.hidden = false; });
-window.addEventListener('appinstalled', () => { installBtn.hidden = true; toast('Installed! Check your home screen.'); });
+// Once the app has been installed (or opened as the installed app), never
+// show Install again. Chrome firing beforeinstallprompt means it is NOT
+// installed anymore, so the button comes back in that case only.
+const INSTALLED_KEY = 'budget-app-installed';
+const runningAsApp = () => ['standalone', 'fullscreen', 'minimal-ui'].some(m => matchMedia(`(display-mode: ${m})`).matches) || navigator.standalone === true;
+const showInstall = on => { installBtn.hidden = !on; installBtn.style.display = on ? '' : 'none'; };
+if (runningAsApp()) localStorage.setItem(INSTALLED_KEY, '1');
+showInstall(!localStorage.getItem(INSTALLED_KEY));
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; localStorage.removeItem(INSTALLED_KEY); showInstall(true); });
+window.addEventListener('appinstalled', () => { localStorage.setItem(INSTALLED_KEY, '1'); showInstall(false); toast('Installed! Check your home screen.'); });
+// Ask the phone to keep this app's data permanently (not auto-cleared when storage is low).
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 installBtn.addEventListener('click', async () => {
   if (deferredPrompt) {
     deferredPrompt.prompt();

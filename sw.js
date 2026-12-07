@@ -1,8 +1,8 @@
 // Offline cache so the app works without internet.
 // On every update: bump VERSION here AND the ?v= number in index.html,
 // so phones and browsers never mix old and new files.
-const VERSION = 'budget-ko-v4';
-const FILES = ['./', 'index.html', 'style.css?v=4', 'app.js?v=4', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
+const VERSION = 'budget-ko-v5';
+const FILES = ['./', 'index.html', 'style.css?v=5', 'app.js?v=5', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

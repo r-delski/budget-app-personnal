@@ -1,0 +1,7 @@
+# Personal na data — huwag i-upload sa GitHub
+my-data.json
+budget-backup-*.json
+*.xlsx
+
+# Local tools
+.claude/

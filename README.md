@@ -29,4 +29,4 @@ Then open http://127.0.0.1:8765/
 
 ## Shipping an update
 
-Bump `VERSION` in `sw.js` (e.g. `budget-ko-v3`) so installed apps fetch the new files.
+Bump `VERSION` in `sw.js` (e.g. `budget-ko-v4`) **and** the `?v=` numbers in `index.html` and `sw.js` together, so browsers and installed apps never mix old and new files.

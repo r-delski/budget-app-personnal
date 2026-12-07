@@ -1,7 +1,8 @@
 // Offline cache so the app works without internet.
-// Bump VERSION on every update so phones pick up the new files.
-const VERSION = 'budget-ko-v2';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
+// On every update: bump VERSION here AND the ?v= number in index.html,
+// so phones and browsers never mix old and new files.
+const VERSION = 'budget-ko-v3';
+const FILES = ['./', 'index.html', 'style.css?v=3', 'app.js?v=3', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -15,16 +16,22 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Network first (always fresh), cache when offline.
+// Network first (skipping the browser's HTTP cache so files are always fresh),
+// falling back to the offline cache.
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const sameOrigin = new URL(req.url).origin === self.location.origin;
+  const network = sameOrigin ? fetch(req.url, { cache: 'no-cache' }) : fetch(req);
   e.respondWith(
-    fetch(e.request)
+    network
       .then(res => {
-        const copy = res.clone();
-        caches.open(VERSION).then(c => c.put(e.request, copy));
+        if (res.ok || res.type === 'opaque') {
+          const copy = res.clone();
+          caches.open(VERSION).then(c => c.put(req, copy));
+        }
         return res;
       })
-      .catch(() => caches.match(e.request).then(r => r || caches.match('index.html')))
+      .catch(() => caches.match(req).then(r => r || caches.match('index.html')))
   );
 });

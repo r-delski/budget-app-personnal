@@ -1,6 +1,6 @@
-// Offline cache para gumana ang app kahit walang internet.
-// Palitan ang VERSION tuwing may bagong update para ma-refresh ang cache.
-const VERSION = 'budget-ko-v1';
+// Offline cache so the app works without internet.
+// Bump VERSION on every update so phones pick up the new files.
+const VERSION = 'budget-ko-v2';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -15,7 +15,7 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Network muna (para laging bago), cache kapag offline.
+// Network first (always fresh), cache when offline.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(

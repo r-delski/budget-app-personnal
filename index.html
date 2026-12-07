@@ -1,39 +1,57 @@
 <!doctype html>
-<html lang="fil">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Budget Ko</title>
-  <meta name="description" content="Simpleng budget at plano sa pagbayad ng utang, bawat cutoff.">
-  <meta name="theme-color" content="#1f4e8c">
+  <meta name="description" content="A simple budget and debt payoff planner, cutoff by cutoff.">
+  <meta name="theme-color" content="#5b4bff">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="topbar">
-    <h1>Budget Ko</h1>
-    <button id="installBtn" class="btn small ghost" hidden>I-install</button>
+    <div class="brand">
+      <div class="logo">₱</div>
+      <div>
+        <h1>Budget Ko</h1>
+        <div class="sub" id="greeting"></div>
+      </div>
+    </div>
+    <button id="installBtn" class="btn small" hidden>Install</button>
   </header>
 
   <main id="view" aria-live="polite"></main>
 
-  <nav class="tabs" aria-label="Mga bahagi">
-    <button data-tab="buod" class="active"><span>🏠</span>Buod</button>
-    <button data-tab="cutoff"><span>📅</span>Cutoff</button>
-    <button data-tab="utang"><span>💳</span>Utang</button>
-    <button data-tab="13th"><span>🎁</span>13th</button>
-    <button data-tab="settings"><span>⚙️</span>Settings</button>
+  <nav class="tabs" aria-label="Sections">
+    <div class="indicator" id="indicator"></div>
+    <button data-tab="home" class="active" aria-label="Home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button data-tab="cutoff" aria-label="Cutoffs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Cutoffs</button>
+    <button data-tab="debts" aria-label="Debts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>Debts</button>
+    <button data-tab="13th" aria-label="13th Month">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8S10.5 3 7.5 4.5 9 8 12 8zm0 0s1.5-5 4.5-3.5S15 8 12 8z"/></svg>13th</button>
+    <button data-tab="settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
   </nav>
+
+  <div class="toast" id="toast" role="status"></div>
 
   <dialog id="dlg">
     <form id="dlgForm" method="dialog">
+      <div class="grabber"></div>
       <h2 id="dlgTitle"></h2>
       <div id="dlgFields"></div>
       <div class="row end">
-        <button type="button" class="btn ghost" id="dlgCancel">Kanselahin</button>
-        <button type="submit" class="btn" id="dlgOk">I-save</button>
+        <button type="button" class="btn ghost" id="dlgCancel">Cancel</button>
+        <button type="submit" class="btn" id="dlgOk">Save</button>
       </div>
     </form>
   </dialog>
